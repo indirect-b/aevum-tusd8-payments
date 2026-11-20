@@ -39,6 +39,8 @@ forge create \
   --constructor-args "$TUSD8_ADDRESS"
 ```
 
+> **Note on `--interactive`:** This flag prompts for your private key securely in the terminal at runtime so it is never exposed in shell history, environment variables, or scripts.
+
 Save the printed contract address and deploy transaction hash.
 
 ---
@@ -74,6 +76,8 @@ forge verify-contract \
 
 ## 5. Basic Smoke Test via Cast
 
+> **Important:** Verify the real `decimals()` of the deployed tUSD8 contract on Blockscout before executing transactions. The example amounts below assume 8 decimals (`10^8`, e.g. `100 * 10^8 = 10000000000`) and must be scaled accordingly if the contract uses a different precision.
+
 ```bash
 export RPC=https://rpc-test.qday.info
 export WALLET=<deployed_wallet_address>
@@ -96,3 +100,14 @@ cast send --rpc-url $RPC --chain-id 44005 --interactive \
 # 4. Check remaining allowance
 cast call --rpc-url $RPC "$WALLET" "remaining(address)" "$AGENT"
 ```
+
+---
+
+## 6. Troubleshooting
+
+| Issue | Solution |
+|---|---|
+| `forge create` hangs | Check RPC reachability with `curl https://rpc-test.qday.info` |
+| Insufficient funds for gas | Request testnet gas from `https://faucet.qday.info` |
+| Verification fails | Ensure `--constructor-args` ABI encoding is correct and matches exact compiler version `0.8.20` |
+| Token transfer reverts | Ensure caller approved the wallet address via `approve(address,uint256)` on tUSD8 prior to `deposit()` |
