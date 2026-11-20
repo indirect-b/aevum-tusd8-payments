@@ -10,7 +10,6 @@ contract AgentAllowanceWallet {
     error NotOwner();
     error ZeroAddress();
     error ZeroAmount();
-    error TransferFailed();
     error NoAllowance();
     error AllowanceRevoked();
     error AllowanceExpired();
