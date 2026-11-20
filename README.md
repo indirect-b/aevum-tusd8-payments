@@ -40,4 +40,4 @@ forge test -vvv
 
 ### Deployment
 
-See [DEPLOY.md](./DEPLOY.md) for network details, contract verification parameters, and deploy steps.
+See [DEPLOY.md](./DEPLOY.md) (Bash/macOS/Linux) or [DEPLOY-PS.md](./DEPLOY-PS.md) (Windows PowerShell) for network details, contract verification parameters, and deploy steps.
