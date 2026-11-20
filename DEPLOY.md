@@ -1,0 +1,98 @@
+# Deployment Guide (Aevum / QDay Testnet)
+
+## Network Details
+
+- **Network Name:** Aevum Testnet
+- **RPC:** `https://rpc-test.qday.info`
+- **Chain ID:** `44005`
+- **Currency Symbol:** `tQDAY`
+- **Explorer:** `https://explorer-test.qday.info`
+- **Faucet:** `https://faucet.qday.info`
+
+---
+
+## 1. Setup Wallet & Test Funds
+
+1. Add the custom network in MetaMask using the RPC and Chain ID above.
+2. Request test gas (tQDAY) from `https://faucet.qday.info`.
+3. Check the official QDay Wiki contract address page to get the deployed `tUSD8` token address. Verify the contract on Blockscout (`https://explorer-test.qday.info/address/<ADDRESS>`) before proceeding.
+
+---
+
+## 2. Deploy with Foundry
+
+Ensure tests pass before deploying:
+```bash
+forge test
+```
+
+Deploy `AgentAllowanceWallet` passing the verified `tUSD8` address to the constructor:
+
+```bash
+export TUSD8_ADDRESS=<verified_tUSD8_address>
+
+forge create \
+  --rpc-url https://rpc-test.qday.info \
+  --chain-id 44005 \
+  --interactive \
+  src/AgentAllowanceWallet.sol:AgentAllowanceWallet \
+  --constructor-args "$TUSD8_ADDRESS"
+```
+
+Save the printed contract address and deploy transaction hash.
+
+---
+
+## 3. Alternative: Deploy via Remix
+
+1. Open `src/AgentAllowanceWallet.sol` in Remix.
+2. Compile with Solidity `0.8.20`.
+3. Under Deploy & Run, select **Injected Provider - MetaMask** with Aevum Testnet active.
+4. Pass the verified `tUSD8` address to `_token` and click **Deploy**.
+
+---
+
+## 4. Verify on Blockscout
+
+Verify the source code against the Blockscout explorer instance:
+
+```bash
+export CONTRACT_ADDRESS=<deployed_wallet_address>
+export TUSD8_ADDRESS=<verified_tUSD8_address>
+
+forge verify-contract \
+  --rpc-url https://rpc-test.qday.info \
+  --chain-id 44005 \
+  --verifier blockscout \
+  --verifier-url https://explorer-test.qday.info/api/ \
+  --constructor-args $(cast abi-encode "constructor(address)" "$TUSD8_ADDRESS") \
+  "$CONTRACT_ADDRESS" \
+  src/AgentAllowanceWallet.sol:AgentAllowanceWallet
+```
+
+---
+
+## 5. Basic Smoke Test via Cast
+
+```bash
+export RPC=https://rpc-test.qday.info
+export WALLET=<deployed_wallet_address>
+export TUSD8=<verified_tUSD8_address>
+export AGENT=<agent_address>
+
+# 1. Approve wallet for 100 tUSD8 (assuming 8 decimals: 100 * 10^8)
+cast send --rpc-url $RPC --chain-id 44005 --interactive \
+  "$TUSD8" "approve(address,uint256)" "$WALLET" 10000000000
+
+# 2. Deposit 100 tUSD8
+cast send --rpc-url $RPC --chain-id 44005 --interactive \
+  "$WALLET" "deposit(uint256)" 10000000000
+
+# 3. Grant agent a 25 tUSD8 cap expiring in 24 hours
+cast send --rpc-url $RPC --chain-id 44005 --interactive \
+  "$WALLET" "setAllowance(address,uint256,uint256)" \
+  "$AGENT" 2500000000 $(( $(date +%s) + 86400 ))
+
+# 4. Check remaining allowance
+cast call --rpc-url $RPC "$WALLET" "remaining(address)" "$AGENT"
+```
