@@ -12,8 +12,6 @@ A tUSD8 payment flow on the QDay testnet — post-quantum secure stablecoin paym
 ## Hackathon
 
 - **Aevum Builder Challenge #1:** https://dorahacks.io/hackathon/qday/detail
-- **Prize Pool:** $1,500 USDT
-
 ---
 
 ## AgentAllowanceWallet
