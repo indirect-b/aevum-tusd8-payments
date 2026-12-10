@@ -1,0 +1,28 @@
+{
+  "name": "aevum-agent-workers",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "directories": {
+    "test": "test"
+  },
+  "scripts": {
+    "build": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
+    "deploy": "wrangler deploy",
+    "kv:create": "wrangler kv namespace create SPEND_QUEUE",
+    "dev": "wrangler dev"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "AGPL-3.0-or-later",
+  "dependencies": {
+    "viem": "^2.58.10"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261209.1",
+    "typescript": "^7.0.2",
+    "wrangler": "^4.173.0"
+  },
+  "type": "module"
+}

@@ -1,0 +1,28 @@
+name = "aevum-agent"
+main = "src/index.ts"
+compatibility_date = "2026-12-10"
+compatibility_flags = ["nodejs_compat"]
+
+# One tick per minute (AevumDuo Fast 1: a 60s tick).
+[triggers]
+crons = ["* * * * *"]
+
+[[kv_namespaces]]
+binding = "SPEND_QUEUE"
+# TODO: create once, then paste the real id here:
+#   npx wrangler kv namespace create SPEND_QUEUE
+id = "f9f769e5b98a473182832816df64fe07"
+
+[vars]
+AGENT_ADDRESS = "0x0c0AC99c0228b647784099C816A310f9BB0f7457"
+CONTRACT_ADDRESS = "0x944dd3db4a2dc5A2457e3f86209F11c982594814"
+TOKEN_ADDRESS = "0x456569838f1d43009A91ebA4263147Afd7233483"
+MERCHANT_ADDRESS = "0x333E6F6Af74f3DF1c4e73df041d2d618b5b4AC34"
+RPC_URL = "https://rpc-test.qday.info"
+# Per-tick cap for auto (NN-sized) spends, base units: 100000 = 0.1 tUSD8.
+# Exact-mode demo spends bypass the per-tick cap (never the allowance/daily/vault caps).
+PER_TICK_CAP = "100000"
+
+# Secrets (never in this file — set with wrangler):
+#   npx wrangler secret put AGENT_PRIVATE_KEY   (from .env — never print it)
+#   npx wrangler secret put TRIGGER_SECRET      (shared secret for POST /queue)

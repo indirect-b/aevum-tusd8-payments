@@ -1,0 +1,5 @@
+# Local dev only. NEVER put real secrets here in a shared copy.
+# For deploy, use: npx wrangler secret put AGENT_PRIVATE_KEY
+#                  npx wrangler secret put TRIGGER_SECRET
+AGENT_PRIVATE_KEY=0x0000000000000000000000000000000000000000000000000000000000000000
+TRIGGER_SECRET=change-me-to-a-long-random-string
