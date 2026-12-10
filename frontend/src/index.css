@@ -1,0 +1,1624 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+@import "@fontsource-variable/jetbrains-mono";
+
+@custom-variant dark (&:is(.dark *));
+
+/* Archivo variable (self-hosted, latin) — display + text.
+   wght 100–900, wdth 62–125%. The width axis is what breathes. */
+@font-face {
+  font-family: "Archivo";
+  font-style: normal;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("/fonts/archivo-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Archivo";
+  font-style: italic;
+  font-weight: 100 900;
+  font-stretch: 62% 125%;
+  font-display: swap;
+  src: url("/fonts/archivo-latin-italic.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Agent Allowance Wallet — "The vault breathes" (DESIGN.md)          */
+/*  Ground: the vault interior (near-black). One colour: vault amber,  */
+/*  the light inside — amber means alive / live / the budget.          */
+/*  Archivo (variable width) for display + text, JetBrains Mono for    */
+/*  data. Squared surfaces; round seals and controls only.             */
+/* ------------------------------------------------------------------ */
+
+@theme inline {
+  --font-sans: "Archivo", "Inter Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono Variable", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --font-display: "Archivo", "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-4xl: 0px;
+}
+
+:root {
+  /* The vault interior */
+  --background: #0b0b0c;
+  --foreground: #edede6;
+  --card: #141415;
+  --card-foreground: #edede6;
+  --popover: #141415;
+  --popover-foreground: #edede6;
+
+  /* Vault amber — the light inside. Primary actions, key numbers, links. */
+  --primary: #e8a33d;
+  --primary-foreground: #0b0b0c;
+
+  --secondary: #1b1b1d;
+  --secondary-foreground: #edede6;
+
+  --muted: #1b1b1d;
+  --muted-foreground: #9c9c94;
+
+  /* Amber tint for hover / highlight surfaces */
+  --accent: rgb(232 163 61 / 0.12);
+  --accent-foreground: #e8a33d;
+
+  /* Semantic states (functional, not brand) */
+  --destructive: #f87171;
+  --destructive-foreground: #0b0b0c;
+  --success: #4ade80;
+  --success-foreground: #052e16;
+
+  --border: rgb(237 237 230 / 0.14);
+  --input: #1b1b1d;
+  --ring: #e8a33d;
+
+  --chart-1: #e8a33d;
+  --chart-2: #4ade80;
+  --chart-3: #9c9c94;
+  --chart-4: #f87171;
+  --chart-5: #edede6;
+
+  --radius: 0px;
+
+  /* The breath driver (src/engine/driver.ts) writes these on <html>.
+     Fallbacks keep the site right before the driver starts and without JS. */
+  --breath: 0.5;
+  --scroll: 0;
+  --px: 0;
+  --py: 0;
+
+  /* Shared easings — one vocabulary, never per-component curves. */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-soft: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Light mode (v3.5.1) — the SAME palette, black and white swapped.   */
+/*  --background #EDEDE6 (was #0B0B0C), --foreground #0B0B0C (was       */
+/*  #EDEDE6). Accent --primary #E8A33D is UNCHANGED. Amber TEXT on      */
+/*  light uses the darker amber #8a5a12 (--accent-foreground) because   */
+/*  #E8A33D on paper is only ~1.9:1 — the same rule the .light-zone     */
+/*  already uses for its chapter numerals. Dark is the default; light  */
+/*  is the added option (theme toggle in the header, remembered).       */
+/* ------------------------------------------------------------------ */
+html.light {
+  --background: #edede6;
+  --foreground: #0b0b0c;
+  --card: #ffffff;
+  --card-foreground: #0b0b0c;
+  --popover: #ffffff;
+  --popover-foreground: #0b0b0c;
+  --primary: #e8a33d;
+  --primary-foreground: #0b0b0c;
+  --secondary: rgb(11 11 12 / 0.07);
+  --secondary-foreground: #0b0b0c;
+  --muted: rgb(11 11 12 / 0.07);
+  --muted-foreground: rgb(11 11 12 / 0.68);
+  --accent: rgb(232 163 61 / 0.14);
+  --accent-foreground: #8a5a12;
+  --border: rgb(11 11 12 / 0.16);
+  --input: #ffffff;
+  --ring: #e8a33d;
+  --chart-5: #0b0b0c;
+}
+
+/* Light mode: the hardcoded colours the variables do not cover. */
+html.light .page-bg::before {
+  background-image: radial-gradient(rgb(11 11 12 / 0.06) 1px, transparent 1px);
+}
+html.light .journey-numeral {
+  color: rgb(11 11 12 / 0.08);
+}
+html.light .scroll-bar--vault {
+  background: rgb(11 11 12 / 0.25);
+}
+html.light .sound-toggle:hover {
+  border-color: rgb(11 11 12 / 0.3);
+}
+html.light .side-rail {
+  background: #edede6;
+}
+html.light .run-sheet {
+  box-shadow: 0 24px 64px -32px rgb(11 11 12 / 0.25);
+}
+html.light .card-lift:hover {
+  box-shadow: 0 12px 32px -16px rgb(11 11 12 / 0.25);
+}
+/* Amber text on light uses the darker amber (readability, ~1.9:1 for
+   #E8A33D on paper). Fills, bars and glows stay #E8A33D. */
+html.light .hero-budget {
+  color: #8a5a12;
+  background-image: linear-gradient(#8a5a12, #8a5a12);
+}
+html.light .chapter-num {
+  color: #8a5a12;
+}
+html.light .permit-claim-kicker {
+  color: #8a5a12;
+  text-shadow: 0 1px 16px rgb(237 237 230 / 0.9);
+}
+html.light .permit-claim-title {
+  text-shadow: 0 2px 32px rgb(237 237 230 / 0.9), 0 0 2px rgb(237 237 230 / 0.9);
+}
+html.light .permit-claim-text {
+  text-shadow: 0 1px 16px rgb(237 237 230 / 0.9);
+}
+html.light #loader .dust i {
+  background: rgb(232 163 61 / 0.55);
+}
+/* The dolly's inversion flips with the theme: in light mode the hero
+   starts on paper and the camera descends INTO the dark vault — the
+   inversion panel is the dark field, and the arrival (.light-zone)
+   continues on dark. */
+html.light .dolly-invert {
+  background: #0b0b0c;
+}
+html.light .light-zone {
+  background: #0b0b0c;
+  color: #edede6;
+  --foreground: #edede6;
+  --card: #141415;
+  --card-foreground: #edede6;
+  --popover: #141415;
+  --popover-foreground: #edede6;
+  --muted: #1b1b1d;
+  --muted-foreground: #9c9c94;
+  --secondary: #1b1b1d;
+  --secondary-foreground: #edede6;
+  --border: rgb(237 237 230 / 0.14);
+  --input: #1b1b1d;
+  --accent: rgb(232 163 61 / 0.12);
+  --accent-foreground: #e8a33d;
+}
+html.light .light-zone .chapter-num {
+  color: var(--primary);
+}
+html.light .field-band {
+  background: #0b0b0c;
+  color: #edede6;
+  border-top-color: #edede6;
+  border-bottom-color: #edede6;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Theme switch — the circular reveal (v3.5.1).                       */
+/*  The toggle uses the View Transitions API: the new theme is revealed */
+/*  inside a circle that starts as a dot at the centre of the screen   */
+/*  and grows to cover the viewport — inside the circle is the new     */
+/*  theme, outside is still the old one. The default fade is turned    */
+/*  off; only the clip-path is animated (700ms, the site's ease).      */
+/*  Without View Transitions support the theme just swaps.             */
+/* ------------------------------------------------------------------ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2147483646;
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-size: 16px;
+    overflow-x: clip;
+  }
+  html {
+    @apply font-sans;
+    scroll-behavior: smooth;
+  }
+  ::selection {
+    background: var(--primary);
+    color: var(--primary-foreground);
+  }
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 3px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  The breath — one driver, one 8s cycle (inhale 4s, exhale 4s).      */
+/*  The glow, the big numbers and the ghost word all read --breath.    */
+/*  Transform and opacity only; never layout properties.               */
+/* ------------------------------------------------------------------ */
+
+/* The vault's breath as a fixed background: one amber glow (the light
+   inside the vault) that swells and fades with the cycle, over a fine
+   dot grid that fades down the page. Purely decorative. */
+.page-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: var(--background);
+}
+
+.page-bg .breath-glow {
+  position: absolute;
+  left: 76%;
+  top: 14%;
+  width: 52rem;
+  height: 52rem;
+  translate: -50% -50%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(232 163 61 / 0.13), transparent 62%);
+  opacity: calc(0.55 + var(--breath, 0.5) * 0.45);
+  /* Opacity ONLY: the scale (0.96→1.04) forced the 52rem gradient to
+     re-rasterize on every breath frame for a 4% growth nobody can see.
+     The glow still breathes through its opacity — the visible effect. */
+  will-change: opacity;
+}
+
+.page-bg .breath-glow--low {
+  left: 8%;
+  top: 88%;
+  width: 36rem;
+  height: 36rem;
+  background: radial-gradient(circle, rgb(232 163 61 / 0.07), transparent 62%);
+  opacity: calc(0.4 + var(--breath, 0.5) * 0.4);
+}
+
+.page-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgb(237 237 230 / 0.05) 1px, transparent 1px);
+  background-size: 26px 26px;
+  mask-image: linear-gradient(to bottom, black 0%, transparent 70%);
+  -webkit-mask-image: linear-gradient(to bottom, black 0%, transparent 70%);
+}
+
+/* Big numbers: fixed width (the width-breathing via
+   font-variation-settings forced a text re-render every frame and
+   janked the scroll — removed for smoothness, 29 Nov 2026). */
+.breath-number {
+}
+
+/* ------------------------------------------------------------------ */
+/*  Loader — the vault waking. Real progress (fonts), 1.1s floor,      */
+/*  2.6s cap. Exit is the curtain lifting into the hero.               */
+/* ------------------------------------------------------------------ */
+
+#loader {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  align-content: end;
+  padding: clamp(1.25rem, 0.6rem + 1.6vw, 2.5rem);
+  background: var(--background);
+  color: var(--foreground);
+  clip-path: inset(0% 0% 0% 0%);
+  transition: clip-path 0.9s var(--ease-in-out);
+}
+#loader[hidden] {
+  display: none;
+}
+#loader.is-exiting {
+  clip-path: inset(0% 0% 100% 0%);
+}
+.loader__inner {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1rem;
+  overflow: hidden;
+}
+.loader__word {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+.loader__count {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  font-size: clamp(1.75rem, 1.2rem + 2.4vw, 3rem);
+  line-height: 1;
+  color: var(--primary);
+}
+.loader__bar {
+  height: 1px;
+  margin-top: 1rem;
+  background: var(--foreground);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.loader__hint {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+  color: var(--muted-foreground);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Curtain — the vault door. Wipes up over the old view, lifts off    */
+/*  the new one. ≤1s each way. No CSS transform on the panel itself    */
+/*  beyond the transition (the engine owns it).                        */
+/* ------------------------------------------------------------------ */
+
+#curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  pointer-events: none;
+  visibility: hidden;
+  overflow: hidden;
+}
+#curtain.is-covering,
+#curtain.is-uncovering {
+  visibility: visible;
+}
+.curtain__panel {
+  position: absolute;
+  inset: 0;
+  background: var(--background);
+  transform: translateY(101%);
+  transition: transform 0.8s var(--ease-in-out);
+  display: grid;
+  place-items: center;
+}
+#curtain.is-covering .curtain__panel {
+  transform: translateY(0);
+}
+#curtain.is-uncovering .curtain__panel {
+  transform: translateY(-101%);
+}
+.curtain__mark {
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-stretch: 118%;
+  font-size: 1.25rem;
+  letter-spacing: -0.02em;
+  color: var(--muted-foreground);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Reveals — declarative, accessible. Hidden-before-reveal is gated   */
+/*  on html.motion (set before first paint by the head script), so     */
+/*  content stays visible without JS and under reduced motion.         */
+/* ------------------------------------------------------------------ */
+
+html.motion [data-reveal] {
+  opacity: 0;
+  transform: translateY(28px);
+  transition: opacity 0.9s var(--ease-out), transform 0.9s var(--ease-out);
+}
+html.motion [data-reveal="fade"] {
+  transform: none;
+}
+html.motion [data-reveal].is-in {
+  opacity: 1;
+  transform: none;
+}
+
+/* Masked line reveal for the poster headline — each line slides up out
+   of its own mask. Gated on html.is-loaded (set when the loader lifts). */
+.hero-line {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+.hero-line-inner {
+  display: block;
+}
+html.is-loaded .hero-line-inner {
+  animation: hero-line-in 1s var(--ease-out) both;
+}
+html.is-loaded .hero-line:nth-child(2) .hero-line-inner { animation-delay: 0.08s; }
+html.is-loaded .hero-line:nth-child(3) .hero-line-inner { animation-delay: 0.16s; }
+@keyframes hero-line-in {
+  from { transform: translateY(110%); }
+  to { transform: translateY(0); }
+}
+
+/* One entrance per container: panels rise + fade once, staggered.
+   Delays are non-uniform (30–80ms apart) so it reads as a cascade. */
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+html.is-loaded .stagger > * {
+  animation: rise-in 420ms var(--ease-soft) both;
+}
+html.is-loaded .stagger > *:nth-child(1) { animation-delay: 0ms; }
+html.is-loaded .stagger > *:nth-child(2) { animation-delay: 55ms; }
+html.is-loaded .stagger > *:nth-child(3) { animation-delay: 110ms; }
+html.is-loaded .stagger > *:nth-child(4) { animation-delay: 175ms; }
+html.is-loaded .stagger > *:nth-child(5) { animation-delay: 230ms; }
+html.is-loaded .stagger > *:nth-child(6) { animation-delay: 290ms; }
+
+/* Press feedback on shadcn buttons; hover only where it really hovers. */
+[data-slot="button"]:active {
+  transform: scale(0.97);
+  transition-duration: 120ms;
+}
+@media (hover: hover) and (pointer: fine) {
+  .card-lift {
+    transition: transform 200ms var(--ease-soft), box-shadow 200ms var(--ease-soft), border-color 200ms var(--ease-soft);
+  }
+  .card-lift:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 32px -16px rgb(0 0 0 / 0.6);
+  }
+}
+
+/* Status pills are seals — they stay round even though surfaces are square. */
+[data-slot="badge"] {
+  border-radius: 9999px;
+}
+
+/* Transaction banner: slides down from the top. */
+@keyframes banner-in {
+  from { opacity: 0; transform: translate(-50%, -12px) scale(0.97); }
+  to { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+.banner-in {
+  animation: banner-in 300ms var(--ease-soft) both;
+}
+
+/* Usage bar fill: width tweens on change. */
+.usage-fill {
+  transition: width 500ms var(--ease-soft);
+}
+
+/* Activity rows fade in on refresh. */
+@keyframes row-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.row-in {
+  animation: row-in 240ms var(--ease-soft) both;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Hero — the vault, as a poster.                                     */
+/*  The type IS the visual: Archivo expanded, poster scale, the word   */
+/*  "budget" in vault amber. The ghost word VAULT breathes behind the  */
+/*  Permit. The Permit is the vault's heartbeat.                       */
+/* ------------------------------------------------------------------ */
+
+.hero-container {
+  container-type: inline-size;
+}
+
+.hero-display {
+  font-family: var(--font-display);
+  font-size: clamp(2.75rem, 1rem + 11.5cqi, 10rem);
+  font-weight: 850;
+  font-stretch: 118%;
+  line-height: 1.0;
+  letter-spacing: -0.035em;
+  margin-left: -0.03em;
+  text-wrap: balance;
+  color: var(--foreground);
+}
+
+/* "budget" — the product's word — in vault amber, with a drawn underline. */
+.hero-budget {
+  color: var(--primary);
+  background-image: linear-gradient(var(--primary), var(--primary));
+  background-repeat: no-repeat;
+  background-position: 0 96%;
+  background-size: 0% 0.08em;
+}
+html.is-loaded .hero-budget {
+  animation: hero-underline 600ms var(--ease-soft) 1s both;
+}
+@keyframes hero-underline {
+  to { background-size: 100% 0.08em; }
+}
+
+/* The ghost word behind the Permit column — one word, outlined.
+   Its width no longer breathes (font-variation-settings re-rendered
+   this huge word every frame and janked the scroll — removed, 29 Nov
+   2026). It still scales with the dolly (transform, composited). */
+.hero-ghost {
+  position: absolute;
+  right: -0.05em;
+  top: 0;
+  font-family: var(--font-display);
+  font-size: clamp(7rem, 14vw, 11rem);
+  font-weight: 850;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: transparent;
+  -webkit-text-stroke: 1.5px rgb(232 163 61 / 0.16);
+  pointer-events: none;
+  user-select: none;
+}
+
+/* The Permit breathes at rest (outer wrapper) and tilts toward the
+   pointer (inner element, pure CSS from the driver's --px/--py vars).
+   The glow behind it is the heartbeat: it swells with the breath. */
+.permit-heartbeat {
+  animation: permit-breathe 8s ease-in-out infinite;
+}
+@keyframes permit-breathe {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+.permit-tilt {
+  transform: perspective(1100px) rotateX(calc(var(--py, 0) * -7deg)) rotateY(calc(var(--px, 0) * 9deg));
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.permit-glow {
+  position: absolute;
+  inset: -12% -8%;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgb(232 163 61 / 0.16), transparent 65%);
+  opacity: calc(0.45 + var(--breath, 0.5) * 0.55);
+  transform: scale(calc(0.94 + var(--breath, 0.5) * 0.1));
+  pointer-events: none;
+  will-change: opacity, transform;
+}
+
+/* Permit attributes revealed in a staggered cascade, in reading order. */
+.permit-attr {
+  opacity: 0;
+  transform: translateY(10px);
+}
+html.is-loaded .permit-attr {
+  animation: permit-attr-in 600ms var(--ease-soft) both;
+}
+@keyframes permit-attr-in {
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Permit column lags the scroll (near layer, separates from the
+   atmosphere behind it). */
+.permit-scroll {
+  transform: translateY(calc(var(--scroll, 0) * -12px));
+}
+
+/* The story in three chapters — the journey strip closing the hero. */
+.hero-chapters {
+  opacity: 0;
+}
+html.is-loaded .hero-chapters {
+  animation: hero-fade-in 600ms var(--ease-soft) 0.7s both;
+}
+@keyframes hero-fade-in {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Secondary link: the arrow travels with the pointer. */
+.hero-link svg {
+  transition: transform 200ms var(--ease-soft);
+}
+@media (hover: hover) {
+  .hero-link:hover svg,
+  .hero-link:focus-visible svg {
+    transform: translate(2px, -2px);
+  }
+}
+
+/* Live dot — the breath made visible at small scale. */
+.live-dot {
+  position: relative;
+  display: inline-flex;
+  width: 0.5rem;
+  height: 0.5rem;
+}
+.live-dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--primary);
+  opacity: calc(0.5 + var(--breath, 0.5) * 0.5);
+  transform: scale(calc(0.85 + var(--breath, 0.5) * 0.3));
+}
+.live-dot::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background: var(--primary);
+  animation: live-ping 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+@keyframes live-ping {
+  0% { transform: scale(1); opacity: 0.55; }
+  80%, 100% { transform: scale(2.6); opacity: 0; }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Three moves — the stepper, REWRITTEN v3.5.1.                       */
+/*  The budget card stays FIXED while the steps cycle beside it, one   */
+/*  at a time, scroll-driven. The section is a pin (300vh) with a      */
+/*  sticky 100vh stage; a scroll handler (v3.4 pattern) writes each    */
+/*  step's opacity/transform/visibility inline — transform/opacity     */
+/*  only, no transitions on the steps, so the motion is immediate.     */
+/*  SEQUENTIAL handoff (the v3.5.1 fix): each step ENTERs (0.20 of     */
+/*  its segment), HOLDs (to 0.50), EXITs (0.50–0.80, rising away),      */
+/*  then is GONE (opacity 0 + visibility hidden). The next step's      */
+/*  enter starts exactly where the previous step's exit ends (0.80) —  */
+/*  so at NO scroll position, fast or slow, are two steps' texts ever  */
+/*  visible at once. The caption layers and figure rows are driven by  */
+/*  the same scroll progress, so the card and the step always agree.   */
+/*  Without html.motion (no JS / reduced motion) the section is a      */
+/*  normal flowing list: card + all three steps visible, first caption */
+/*  static, nothing hidden.                                            */
+/* ------------------------------------------------------------------ */
+
+.journey-figure {
+  position: sticky;
+  top: 6rem;
+}
+.journey-step__content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Giant step numerals (ch. 3): in the fallback list they wipe up and
+   out as their step scrolls through; inside the stepper the step
+   itself moves, so the numeral rides along and its own wipe is off —
+   it fades with its step, so only one numeral is ever visible. */
+.journey-numeral {
+  position: absolute;
+  right: 0;
+  top: -0.5rem;
+  z-index: 0;
+  font-family: var(--font-display);
+  font-size: clamp(5rem, 12vw, 9rem);
+  font-weight: 100;
+  line-height: 0.8;
+  color: rgb(237 237 230 / 0.07);
+  pointer-events: none;
+  user-select: none;
+  animation: numeral-wipe linear both;
+  animation-timeline: view();
+  animation-range: entry 0% exit 100%;
+}
+@keyframes numeral-wipe {
+  0% { transform: translateY(28%); opacity: 0; }
+  30%, 70% { transform: translateY(0); opacity: 1; }
+  100% { transform: translateY(-28%); opacity: 0; }
+}
+
+.stepper-pin {
+  position: relative;
+}
+.stepper-stage {
+  position: relative;
+}
+html.motion .stepper-pin {
+  height: 300vh;
+}
+html.motion .stepper-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding: 5.5rem 0 2rem;
+}
+/* Inside the sticky stage the figure is fixed by the stage itself;
+   its own sticky is redundant. In the fallback it keeps its sticky. */
+html.motion .stepper-stage .journey-figure {
+  position: relative;
+  top: auto;
+}
+
+/* The steps stage: one step's worth of height; the steps stack on top
+   of each other and the scroll handler swaps them. */
+.stepper-steps {
+  position: relative;
+}
+html.motion .stepper-steps {
+  height: 11rem;
+}
+@media (min-width: 1024px) {
+  html.motion .stepper-steps {
+    height: 14rem;
+  }
+}
+
+/* Fallback (no html.motion): a normal list, all steps readable. */
+.stepper-step {
+  position: relative;
+  border-top: 1px solid var(--border);
+  padding-top: 1.5rem;
+  padding-bottom: 2.5rem;
+}
+.stepper-step:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+/* Stepper (html.motion): the steps stack in the stage; the scroll
+   handler writes opacity/transform/visibility inline. Defaults match
+   the start (step 1 visible) so there is no flash before the handler
+   runs. No transition here — a transition would lag the steps behind
+   the scroll (the lag the user complained about). Visibility hidden at
+   opacity 0 is the belt-and-braces guarantee: a fully-hidden step can
+   never collide with the visible one, at any scroll speed. */
+html.motion .stepper-step {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  border-top: 0;
+  padding: 0;
+  opacity: 0;
+  transform: translateY(48px);
+  visibility: hidden;
+  will-change: opacity, transform, visibility;
+}
+html.motion .stepper-step:first-child {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+html.motion .stepper-step .journey-numeral {
+  animation: none;
+}
+
+/* The figure caption: three layers, one per step, stacked in a fixed
+   box; the scroll handler crossfades them in sync with the steps (same
+   opacity curve, half the rise), so the caption never jumps
+   mid-transition. Fallback: only the first layer shows, static. */
+.figure-caption {
+  position: relative;
+  height: 2.75rem;
+  margin-top: 1rem;
+}
+.figure-caption-layer {
+  display: none;
+}
+.figure-caption-layer:first-child {
+  display: block;
+}
+html.motion .figure-caption-layer {
+  display: block;
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: translateY(24px);
+  visibility: hidden;
+  will-change: opacity, transform, visibility;
+}
+html.motion .figure-caption-layer:first-child {
+  opacity: 1;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+/* The figure rows are driven inline by the same scroll handler
+   (brightness follows the step's opacity), so no transition here —
+   a transition would lag the rows behind the steps. */
+html.motion .stepper-stage .scroll-row {
+  transition: none;
+}
+
+/* Scroll-built data visuals (ch. 5): the data IS the visual — the bars
+   are drawn by scroll, not by a reveal. Scale is the cap (1.00 = 100%):
+   the vault bar (2.00) is drawn at 200% and cropped by the figure's
+   edge — one value so large it is cropped; the cap is the hero row,
+   taller, with a huge number. Without view-timeline support the bars
+   simply render at full width (the base width is var(--w)). */
+/* The figure rows are driven inline by the ThreeMoves scroll handler
+   (brightness follows the step's opacity, 0.45 dim → 1.00 lit) — no
+   class, no transition. A transition would lag the rows behind the
+   steps; the handler writes the value every frame. */
+.scroll-track {
+  position: relative;
+  height: 0.5rem;
+  margin-top: 0.5rem;
+  overflow: hidden;
+  background: var(--muted);
+}
+.scroll-track--hero {
+  height: 0.875rem;
+}
+.scroll-bar {
+  height: 100%;
+  width: var(--w);
+  animation: bar-draw linear both;
+  animation-timeline: view();
+  animation-range: entry 0% entry 90%;
+}
+@keyframes bar-draw {
+  from { width: 0; }
+  to { width: var(--w); }
+}
+.scroll-bar--vault {
+  background: rgb(237 237 230 / 0.25);
+}
+.scroll-bar--cap {
+  background: var(--primary);
+}
+.scroll-bar--remaining {
+  background: rgb(232 163 61 / 0.55);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Index lists — rules, facts, activity. Hairline rows, no cards.     */
+/* ------------------------------------------------------------------ */
+
+.index-row {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--border);
+}
+.index-row:first-child {
+  border-top: 0;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Run Sheet — the Vault Record. A surface panel, amber Live marker,  */
+/*  hairline rows. The deploy row is real; the smoke-test rows are     */
+/*  honest "Awaiting" placeholders. Nothing is simulated.              */
+/* ------------------------------------------------------------------ */
+
+.run-sheet {
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 64px -32px rgb(0 0 0 / 0.7);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Sound toggle — a round control with a small equaliser mark.        */
+/*  The bars breathe when sound is on; the label always states the     */
+/*  state ("Sound off" / "Sound on").                                  */
+/* ------------------------------------------------------------------ */
+
+.sound-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  height: 2.25rem;
+  padding: 0 0.75rem 0 0.5rem;
+  border: 1px solid var(--border);
+  border-radius: 9999px;
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: color 200ms var(--ease-soft), border-color 200ms var(--ease-soft), background-color 200ms var(--ease-soft);
+}
+.sound-toggle:hover {
+  color: var(--foreground);
+  border-color: rgb(237 237 230 / 0.3);
+}
+.sound-toggle[aria-pressed="true"] {
+  color: var(--primary);
+  border-color: rgb(232 163 61 / 0.45);
+  background: rgb(232 163 61 / 0.08);
+}
+.sound-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 2px;
+  width: 1.125rem;
+  height: 0.875rem;
+}
+.sound-eq span {
+  width: 3px;
+  background: currentColor;
+  /* Distinct static heights when OFF — a real equaliser shape, not
+     three dots. (All three at 30% read as "..." — QA, 29 Nov 2026.)
+     When ON, the animation below overrides the heights. */
+  transition: height 200ms var(--ease-soft);
+}
+.sound-eq span:nth-child(1) { height: 35%; }
+.sound-eq span:nth-child(2) { height: 100%; }
+.sound-eq span:nth-child(3) { height: 60%; }
+.sound-toggle[aria-pressed="true"] .sound-eq span {
+  animation: sound-eq 1.6s ease-in-out infinite;
+}
+
+/* Icon-only variant (theme toggle): a round 36px control, same pill
+   style as the sound toggle. The icon is the amber accent — via
+   --accent-foreground, so it stays readable on light (darker amber). */
+.sound-toggle--icon-only {
+  width: 2.25rem;
+  padding: 0;
+  justify-content: center;
+}
+.theme-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent-foreground);
+}
+.sound-toggle[aria-pressed="true"] .sound-eq span:nth-child(2) { animation-delay: 0.25s; }
+.sound-toggle[aria-pressed="true"] .sound-eq span:nth-child(3) { animation-delay: 0.5s; }
+@keyframes sound-eq {
+  0%, 100% { height: 25%; }
+  50% { height: 100%; }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Dashboard — dense, working, squared. The vault balance is the big  */
+/*  breathing number; the glow behind it is the heartbeat.             */
+/* ------------------------------------------------------------------ */
+
+.vault-balance {
+  font-family: var(--font-display);
+  font-weight: 850;
+  font-stretch: 118%;
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+/* ------------------------------------------------------------------ */
+/*  Reduced motion — everything still, content fully visible, audio    */
+/*  calm, the toggle obvious. The breath becomes a static state.       */
+/* ------------------------------------------------------------------ */
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .stagger > *,
+  .banner-in,
+  .row-in,
+  .usage-fill,
+  .permit-heartbeat,
+  .live-dot::after,
+  .sound-toggle[aria-pressed="true"] .sound-eq span,
+  .scroll-bar,
+  .journey-numeral,
+  .permit-claims-darken {
+    animation: none;
+  }
+  html.is-loaded .stagger > *,
+  html.is-loaded .hero-line-inner,
+  html.is-loaded .hero-budget,
+  html.is-loaded .permit-attr,
+  html.is-loaded .hero-chapters {
+    animation: none;
+  }
+  .hero-line-inner,
+  .hero-budget,
+  .permit-attr,
+  .hero-chapters,
+  html.motion [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+  .hero-budget {
+    background-size: 100% 0.08em;
+  }
+  .permit-tilt,
+  .permit-scroll,
+  .usage-fill {
+    transform: none;
+    transition: none;
+  }
+  [data-slot="button"]:active {
+    transform: none;
+  }
+  .card-lift,
+  .card-lift:hover {
+    transform: none;
+    transition: none;
+  }
+  #loader,
+  .curtain__panel {
+    transition: none;
+  }
+  .page-bg .breath-glow,
+  .page-bg .breath-glow--low,
+  .permit-glow,
+  .hero-ghost,
+  .live-dot::before {
+    opacity: 0.6;
+    transform: none;
+  }
+  .breath-number {
+    font-variation-settings: "wdth" 106;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Sakharov techniques, adapted (DESIGN.md)                           */
+/*  1. Scroll as a camera dolly. 2. Light as the transition.           */
+/*  3. A living texture layer (grain + dust).                          */
+/* ------------------------------------------------------------------ */
+
+/* --- Living texture: film grain over everything. --- */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  pointer-events: none;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 180px 180px;
+}
+
+/* --- Living texture: floating dust in the vault's light. --- */
+.dust {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.dust i {
+  position: absolute;
+  border-radius: 9999px;
+  background: rgb(232 163 61 / 0.55);
+  filter: blur(2px);
+  animation: dust-float 14s ease-in-out infinite alternate;
+}
+.dust i:nth-child(1) { left: 12%; top: 22%; width: 5px; height: 5px; animation-duration: 16s; }
+.dust i:nth-child(2) { left: 28%; top: 64%; width: 3px; height: 3px; animation-duration: 12s; animation-delay: -4s; }
+.dust i:nth-child(3) { left: 52%; top: 18%; width: 4px; height: 4px; animation-duration: 18s; animation-delay: -8s; }
+.dust i:nth-child(4) { left: 68%; top: 48%; width: 6px; height: 6px; animation-duration: 15s; animation-delay: -2s; }
+.dust i:nth-child(5) { left: 84%; top: 78%; width: 3px; height: 3px; animation-duration: 13s; animation-delay: -6s; }
+.dust i:nth-child(6) { left: 38%; top: 84%; width: 5px; height: 5px; animation-duration: 17s; animation-delay: -10s; }
+.dust i:nth-child(7) { left: 22%; top: 38%; width: 4px; height: 4px; animation-duration: 15s; animation-delay: -5s; }
+.dust i:nth-child(8) { left: 76%; top: 12%; width: 3px; height: 3px; animation-duration: 13s; animation-delay: -9s; }
+/* In the dolly stage the dust is brighter — it is part of the walk. */
+html.motion .dolly-stage .dust i {
+  background: rgb(232 163 61 / 0.75);
+}
+@keyframes dust-float {
+  from { transform: translate3d(0, 0, 0); opacity: 0.25; }
+  50% { opacity: 0.7; }
+  to { transform: translate3d(14px, -26px, 0); opacity: 0.3; }
+}
+
+/* --- The dolly: one pinned hero scene, scroll is the camera. --- */
+/* Without html.motion (no JS / reduced motion) the scene is a normal
+   flowing hero showing its final state — nothing is hidden.
+   The dolly is staged in BEATS (not one flat ramp), derived from
+   --dolly in CSS:
+     0.00–0.40  APPROACH — the Permit grows (0.45 → 0.75) while still
+                 turned away (32°); the headline grows toward the camera.
+     0.40–0.70  THE TURN — the Permit turns to face the visitor
+                 (rotateY → 0) and rises to the centre.
+     0.70–1.00  INVERSION — the field wipes dark → light during the
+                 dolly; the Permit ends life-size on the light field.
+   The pin is 200vh (was 300vh): each scroll step is a visible change. */
+.dolly-pin {
+  position: relative;
+}
+.dolly-stage {
+  position: relative;
+}
+html.motion .dolly-pin {
+  height: 200vh;
+  --beat-approach: clamp(0, calc(var(--dolly, 0) * 2.5), 1);
+  --beat-turn: clamp(0, calc((var(--dolly, 0) - 0.4) * 3.333), 1);
+  --beat-invert: clamp(0, calc((var(--dolly, 0) - 0.7) * 3.333), 1);
+}
+html.motion .dolly-stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* On desktop the headline is smaller inside the stage so the Permit is
+   visible from the start, below it. Mobile keeps the big poster size —
+   the tall viewport already fits both. */
+@media (min-width: 1024px) {
+  .dolly-stage .hero-display {
+    font-size: clamp(2.5rem, 1rem + 7vw, 6.5rem);
+  }
+}
+
+/* The headline does not just fade: the camera passes it. It grows
+   toward the viewer and slides overhead, its amber "budget" glowing
+   through the approach; it is gone by the end of the turn. */
+html.motion .dolly-headline {
+  opacity: calc(1 - clamp(0, calc((var(--dolly, 0) - 0.55) * 4), 1));
+  /* Grows 1→1.3 (was 1→1.7): the camera still passes the headline —
+     it grows, slides overhead and fades — but a 1.7x scale rasterized
+     the huge headline at ~2.9x the pixels on every scroll frame and
+     janked the scroll on a weak GPU. 1.3x is ~1.7x the pixels. */
+  transform: translateY(calc(var(--dolly, 0) * -30vh)) scale(calc(1 + var(--dolly, 0) * 0.3));
+  transform-origin: 50% 0;
+  will-change: opacity, transform;
+}
+html.motion .dolly-headline .hero-budget {
+  /* Static glow (fixed, not scroll-animated): an animated text-shadow
+     repainted the huge headline on every scroll frame and janked the
+     scroll — a static shadow is painted once into the layer. */
+  text-shadow: 0 0 24px rgb(232 163 61 / 0.35);
+}
+
+/* The Permit is an absolute overlay on the whole stage (see
+   HomeHero.tsx): visible from the start, small and low below the
+   headline; it grows and rises during the approach, turns to face the
+   visitor during the turn, and ends life-size at the centre. The
+   wrapper takes no pointer events; the card itself stays clickable. */
+.dolly-permit-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 1rem;
+  pointer-events: none;
+}
+.dolly-permit-wrap .dolly-permit {
+  pointer-events: auto;
+}
+html.motion .dolly-permit {
+  transform: translateY(calc((1 - var(--beat-turn, 0)) * 26vh - var(--beat-invert, 0) * 2vh))
+    perspective(1200px) rotateY(calc((1 - var(--beat-turn, 0)) * 32deg))
+    scale(calc(0.45 + var(--beat-approach, 0) * 0.3 + var(--beat-turn, 0) * 0.2 + var(--beat-invert, 0) * 0.05));
+  transform-origin: center;
+  will-change: transform;
+}
+/* The arrival content (balance, CTAs, stats) fades in in the second half. */
+html.motion .dolly-arrival {
+  opacity: clamp(0, calc((var(--dolly, 0) - 0.5) * 2), 1);
+  transform: translateY(calc((1 - var(--dolly, 0)) * 16px));
+  will-change: opacity, transform;
+}
+/* The ghost word is the far wall: it recedes as the camera approaches. */
+.dolly-ghost {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  right: auto;
+  transform: translate(-50%, -50%);
+}
+html.motion .dolly-ghost {
+  opacity: calc(1 - var(--dolly, 0) * 0.4);
+  /* Grows 1→1.25 (was 1→1.6): the ghost is decorative and barely
+     visible (0.07 opacity) — the extra scale only cost raster pixels. */
+  transform: translate(-50%, -50%) scale(calc(1 + var(--dolly, 0) * 0.25));
+  will-change: opacity, transform;
+}
+/* The inversion panel: the field wipes dark → light during the last
+   beat, from the bottom up. Base state is translated below the stage
+   (hidden by the stage's overflow). Uses transform, not clip-path:
+   clip-path repainted the whole viewport on every scroll frame and
+   janked the scroll — transform is composited (fixed, 29 Nov 2026). */
+.dolly-invert {
+  position: absolute;
+  inset: 0;
+  z-index: 15;
+  pointer-events: none;
+  background: #f2efe6;
+  transform: translateY(100%);
+}
+html.motion .dolly-invert {
+  transform: translateY(calc((1 - var(--beat-invert, 0)) * 100%));
+  will-change: transform;
+}
+/* The scroll label fades out as the walk begins. */
+html.motion .dolly-scroll-label {
+  opacity: calc(1 - var(--dolly, 0) * 3);
+  will-change: opacity;
+}
+/* On small screens the dolly is gentler (the Permit starts closer). */
+@media (max-width: 1023px) {
+  html.motion .dolly-permit {
+    transform: translateY(calc((1 - var(--beat-turn, 0)) * 18vh - var(--beat-invert, 0) * 2vh))
+      perspective(1200px) rotateY(calc((1 - var(--beat-turn, 0)) * 20deg))
+      scale(calc(0.6 + var(--beat-approach, 0) * 0.2 + var(--beat-turn, 0) * 0.15 + var(--beat-invert, 0) * 0.05));
+  }
+}
+
+/* --- The light zone: the arrival + chapters on the light field. --- */
+/* The dolly ends on light; the arrival and chapters stay on that same
+   paper field so there is no hard cut back to dark before the
+   FieldBand. Scoped token overrides (Tailwind utilities read these
+   vars), so the cards, borders and text all flip to dark-on-light.
+   --primary stays amber for the "Launch app" button; the chapter
+   numerals use a darker amber (#8a5a12) because amber on paper is
+   only ~1.9:1 contrast. */
+.light-zone {
+  background: #f2efe6;
+  color: #0b0b0c;
+  --foreground: #0b0b0c;
+  --card: #ffffff;
+  --card-foreground: #0b0b0c;
+  --popover: #ffffff;
+  --popover-foreground: #0b0b0c;
+  --muted: rgb(11 11 12 / 0.07);
+  --muted-foreground: rgb(11 11 12 / 0.68);
+  --secondary: rgb(11 11 12 / 0.07);
+  --secondary-foreground: #0b0b0c;
+  --border: rgb(11 11 12 / 0.16);
+  --input: #ffffff;
+  --accent: rgb(232 163 61 / 0.14);
+  --accent-foreground: #8a5a12;
+}
+.chapter-num {
+  color: var(--primary);
+}
+.light-zone .chapter-num {
+  color: #8a5a12;
+}
+
+/* --- The field band: light as the transition. --- */
+/* Dark vault → light proof, wiping in with a clip reveal (not a cut).
+   The name re-stated with two flanking numbers: deploy block + chain. */
+.field-band {
+  background: #f2efe6;
+  color: #0b0b0c;
+  border-top: 1px solid #0b0b0c;
+  border-bottom: 1px solid #0b0b0c;
+}
+.field-band__inner {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-top: 1.25rem;
+  padding-bottom: 1.25rem;
+}
+.field-band__name {
+  font-family: var(--font-display);
+  font-weight: 850;
+  font-stretch: 118%;
+  letter-spacing: -0.02em;
+  font-size: clamp(1.25rem, 1rem + 1.5vw, 2rem);
+  line-height: 1;
+}
+.field-band__num {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.field-band__label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: rgb(11 11 12 / 0.55);
+  white-space: nowrap;
+}
+
+/* --- Clip reveal (light wipes in). --- */
+html.motion [data-reveal="clip"] {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(100% 0% 0% 0%);
+  transition: clip-path 1s var(--ease-in-out);
+}
+html.motion [data-reveal="clip"].is-in {
+  clip-path: inset(0% 0% 0% 0%);
+}
+
+/* ------------------------------------------------------------------ */
+/*  Chapters 3 & 5 techniques, adapted (DESIGN.md)                     */
+/*  Pin one full-bleed subject while one bold headline at a time       */
+/*  scrolls over it at a different speed, then darken into the next    */
+/*  section — a cinematic beat without video. The Permit is the        */
+/*  subject; the claims are cap → expiry → revoke. The claims layer    */
+/*  takes no pointer events, so the card stays clickable.              */
+/* ------------------------------------------------------------------ */
+
+.permit-claims {
+  position: relative;
+}
+.permit-claims-pin {
+  position: sticky;
+  top: 0;
+  z-index: 0;
+  height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: 1rem;
+}
+.permit-claims-card {
+  width: 100%;
+  max-width: 26rem;
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+@media (min-width: 1024px) {
+  .permit-claims-card {
+    max-width: 30rem;
+  }
+  /* Side-by-side: the card pins on the right, the claims pass in a
+     left column — the two never share a pixel, so no text-on-text
+     collision is possible on desktop. */
+  .permit-claims-pin {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: clamp(2rem, 6vw, 5rem);
+  }
+}
+/* The card dims (Sakharov's rule: the image darkens as the text
+   passes) whenever a claim's text actually crosses it — driven by the
+   data-claims-dim attribute the scroll handler sets from real rect
+   intersection. On desktop the claims sit in a left column and never
+   cross the card, so the dim never fires there; on mobile it fires
+   while a claim passes, and lifts between claims so the card's fields
+   stay readable. */
+.permit-claims[data-claims-dim="true"] .permit-claims-card {
+  opacity: 0.16;
+  transform: scale(0.96);
+}
+.permit-claims-scroll {
+  position: relative;
+  z-index: 10;
+  margin-top: -100svh;
+  pointer-events: none;
+}
+.permit-claim {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 0 1.25rem 22vh;
+}
+@media (min-width: 640px) {
+  .permit-claim {
+    padding-left: 2.5rem;
+    padding-right: 2.5rem;
+  }
+}
+@media (min-width: 1024px) {
+  .permit-claim {
+    padding-left: 4rem;
+    padding-right: 2rem;
+    max-width: 34rem;
+  }
+}
+.permit-claim-kicker {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  letter-spacing: 0.08em;
+  color: var(--primary);
+  text-shadow: 0 1px 16px rgb(11 11 12 / 0.9);
+}
+.permit-claim-title {
+  margin-top: 0.75rem;
+  font-family: var(--font-display);
+  font-weight: 200;
+  font-size: clamp(2.25rem, 6vw, 4.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+  color: var(--foreground);
+  text-wrap: balance;
+  text-shadow: 0 2px 32px rgb(11 11 12 / 0.9), 0 0 2px rgb(11 11 12 / 0.9);
+}
+.permit-claim-text {
+  margin-top: 1rem;
+  max-width: 32rem;
+  font-size: 1rem;
+  line-height: 1.6;
+  color: var(--muted-foreground);
+  text-shadow: 0 1px 16px rgb(11 11 12 / 0.9);
+}
+/* The darken: rises over the Permit at the end of the section and
+   covers it before the next section arrives. Base opacity 0 so the
+   section scrolls normally where the animation is off. */
+.permit-claims-darken {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  height: 100svh;
+  background: var(--background);
+  opacity: 0;
+  animation: claims-darken linear both;
+  animation-timeline: view();
+  animation-range: entry 0% entry 100%;
+}
+@keyframes claims-darken {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+/* Reduced motion: the dim is instant (no fade, no shrink) — the
+   readability switch stays, the movement goes. */
+@media (prefers-reduced-motion: reduce) {
+  .permit-claims-card {
+    transition: none;
+  }
+  .permit-claims[data-claims-dim="true"] .permit-claims-card {
+    transform: none;
+  }
+}
+
+/* --- The left rail (desktop): wordmark, scroll line, sound. --- */
+.side-rail {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3.5rem;
+  z-index: 40;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.25rem 0;
+  border-right: 1px solid var(--border);
+  /* Solid background, NO backdrop-filter: the rail is fixed over the
+     scrolling content, so a blur re-blurred everything beneath it on
+     every scroll frame and janked the scroll on a weak GPU (the same
+     fix v3.4 applied to the top bar — the rail was missed, 29 Nov 2026).
+     The rail is already nearly opaque (was 0.72), so solid is
+     visually identical. */
+  background: #0b0b0c;
+}
+@media (min-width: 1024px) {
+  .side-rail {
+    display: flex;
+  }
+}
+.rail-wordmark {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  color: var(--muted-foreground);
+  background: none;
+  border: 0;
+  cursor: pointer;
+  padding: 0;
+}
+.rail-wordmark:hover {
+  color: var(--foreground);
+}
+.rail-progress {
+  position: relative;
+  width: 1px;
+  height: 8rem;
+  background: var(--border);
+}
+.rail-progress__fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  /* scaleY, not height: animating height is layout work every frame;
+     scaleY is composited. Same visual (fills top → bottom). */
+  transform: scaleY(var(--scroll, 0));
+  transform-origin: top;
+  background: var(--primary);
+}
+.rail-scroll-label {
+  writing-mode: vertical-rl;
+  transform: rotate(180deg);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  text-transform: uppercase;
+  letter-spacing: 0.14em;
+  color: var(--muted-foreground);
+}
+/* Rail sound toggle: icon stacked over a tiny ON/OFF label. */
+.sound-toggle--rail {
+  flex-direction: column;
+  height: auto;
+  min-height: 3.25rem;
+  padding: 0.5rem 0.375rem;
+  gap: 0.375rem;
+  font-size: 0.625rem;
+  letter-spacing: 0.06em;
+}
+
+/* --- Loader: one centred line, slowly revealed, over soft particles. --- */
+.loader__word {
+  animation: loader-word-in 1.4s var(--ease-out) both;
+}
+@keyframes loader-word-in {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+#loader .dust i {
+  background: rgb(237 237 230 / 0.5);
+}
+
+/* Reduced motion: the dolly is its final state, the grain stays, the
+   dust is still. (The base reduced-motion block already kills the
+   animations; these make the dolly static and visible.) */
+@media (prefers-reduced-motion: reduce) {
+  .dolly-pin {
+    height: auto;
+  }
+  .dolly-stage {
+    position: static;
+    height: auto;
+    overflow: visible;
+  }
+  /* The Permit wrapper is an absolute overlay in the dolly; without
+     motion it must flow normally below the headline, and the inversion
+     panel must not appear at all. */
+  .dolly-permit-wrap {
+    position: static;
+    padding: 2rem 1rem 3rem;
+  }
+  .dolly-invert {
+    display: none;
+  }
+  .dust i {
+    animation: none;
+    opacity: 0.4;
+  }
+}

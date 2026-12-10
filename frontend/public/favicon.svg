@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- The vault mark: a dark ground, an amber vault door, a cap line,
+       and one light dot — the Permit, at 16px. -->
+  <rect width="64" height="64" fill="#0B0B0C"/>
+  <rect x="15" y="15" width="34" height="34" fill="none" stroke="#E8A33D" stroke-width="3.5"/>
+  <line x1="15" y1="32" x2="49" y2="32" stroke="#E8A33D" stroke-width="3.5"/>
+  <circle cx="32" cy="23.5" r="3.5" fill="#EDEDE6"/>
+</svg>

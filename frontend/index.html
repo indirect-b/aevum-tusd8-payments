@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Agent Allowance Wallet — Aevum Testnet</title>
+    <meta
+      name="description"
+      content="Give the agent a budget, not the wallet. An allowance wallet on the Aevum testnet: deposit tUSD8, set a cap and an expiry, and the agent spends inside the budget."
+    />
+    <meta name="theme-color" content="#0B0B0C" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script>
+      // Before first paint: mark JS, and enable motion only when the
+      // user has not asked for reduced motion (the CSS gates
+      // hidden-before-reveal on html.motion, so content stays visible
+      // without JS and under reduced motion).
+      (function () {
+        var root = document.documentElement;
+        root.classList.add('js');
+        if (!window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          root.classList.add('motion');
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
