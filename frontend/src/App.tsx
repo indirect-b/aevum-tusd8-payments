@@ -40,6 +40,7 @@ declare global {
 }
 
 const EVENT_WINDOW = 5000;
+const LOG_CHUNK = 900; // the RPC rejects eth_getLogs ranges over 1000 blocks
 const IDLE_TX: TxStatus = { state: 'idle' };
 const SOUND_KEY = 'aaw-sound';
 const THEME_KEY = 'aaw-theme';
@@ -327,10 +328,17 @@ export default function App() {
         wallet.filters.Deposited(),
         wallet.filters.Withdrawn(),
       ];
-      const groups = await Promise.all(
-        filters.map((f) => wallet.queryFilter(f, fromBlock, 'latest')),
-      );
-      const all = groups.flat() as ethers.EventLog[];
+      // Walk the window in chunks: the RPC caps eth_getLogs at 1000
+      // blocks per call, so one query over the whole window fails.
+      const all: ethers.EventLog[] = [];
+      for (let start = fromBlock; start <= latest; start += LOG_CHUNK) {
+        const end = Math.min(start + LOG_CHUNK - 1, latest);
+        const groups = await Promise.all(
+          filters.map((f) => wallet.queryFilter(f, start, end)),
+        );
+        all.push(...(groups.flat() as ethers.EventLog[]));
+      }
+      all.sort((a, b) => b.blockNumber - a.blockNumber || b.index - a.index);
 
       const parsed: ActivityEvent[] = all.map((log) => {
         const args = log.args as unknown as Record<string, unknown>;
