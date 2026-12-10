@@ -15,7 +15,7 @@
 
 1. Add the custom network in MetaMask using the RPC and Chain ID above.
 2. Request test gas (tQDAY) from `https://faucet.qday.info`.
-3. Check the official QDay Wiki contract address page to get the deployed `tUSD8` token address. Verify the contract on Blockscout (`https://explorer-test.qday.info/address/<ADDRESS>`) before proceeding.
+3. Official deployed `tUSD8` token address: `0x456569838f1d43009A91ebA4263147Afd7233483` (Decimals: **6**). Verify on Blockscout: `https://explorer-test.qday.info/address/0x456569838f1d43009A91ebA4263147Afd7233483`.
 
 ---
 
@@ -76,26 +76,26 @@ forge verify-contract \
 
 ## 5. Basic Smoke Test via Cast
 
-> **Important:** Verify the real `decimals()` of the deployed tUSD8 contract on Blockscout before executing transactions. The example amounts below assume 8 decimals (`10^8`, e.g. `100 * 10^8 = 10000000000`) and must be scaled accordingly if the contract uses a different precision.
+> **Important:** The deployed tUSD8 token (`0x456569838f1d43009A91ebA4263147Afd7233483`) has **6 decimals** (`10^6`). The example amounts below reflect 6 decimals (`100 * 10^6 = 100000000`).
 
 ```bash
 export RPC=https://rpc-test.qday.info
 export WALLET=<deployed_wallet_address>
-export TUSD8=<verified_tUSD8_address>
+export TUSD8=0x456569838f1d43009A91ebA4263147Afd7233483
 export AGENT=<agent_address>
 
-# 1. Approve wallet for 100 tUSD8 (assuming 8 decimals: 100 * 10^8)
+# 1. Approve wallet for 100 tUSD8 (6 decimals: 100 * 10^6)
 cast send --rpc-url $RPC --chain-id 44005 --interactive \
-  "$TUSD8" "approve(address,uint256)" "$WALLET" 10000000000
+  "$TUSD8" "approve(address,uint256)" "$WALLET" 100000000
 
 # 2. Deposit 100 tUSD8
 cast send --rpc-url $RPC --chain-id 44005 --interactive \
-  "$WALLET" "deposit(uint256)" 10000000000
+  "$WALLET" "deposit(uint256)" 100000000
 
-# 3. Grant agent a 25 tUSD8 cap expiring in 24 hours
+# 3. Grant agent a 25 tUSD8 cap (25 * 10^6 = 25000000) expiring in 24 hours
 cast send --rpc-url $RPC --chain-id 44005 --interactive \
   "$WALLET" "setAllowance(address,uint256,uint256)" \
-  "$AGENT" 2500000000 $(( $(date +%s) + 86400 ))
+  "$AGENT" 25000000 $(( $(date +%s) + 86400 ))
 
 # 4. Check remaining allowance
 cast call --rpc-url $RPC "$WALLET" "remaining(address)" "$AGENT"

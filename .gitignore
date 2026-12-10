@@ -2,3 +2,15 @@
 out/
 cache/
 broadcast/
+# Node
+node_modules/
+dist/
+
+# Secrets / local env (never committed)
+.env
+.env.*
+!.env.example
+.dev.vars
+
+# Wrangler
+.wrangler/
