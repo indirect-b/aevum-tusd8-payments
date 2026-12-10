@@ -1,4 +1,4 @@
-import { Home, Wallet, ArrowLeftRight } from 'lucide-react';
+import { Home, Wallet, ArrowLeftRight, LogOut, Users } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { SoundToggle } from '@/components/SoundToggle';
@@ -10,6 +10,8 @@ type HeaderProps = {
   wrongNetwork: boolean;
   connecting: boolean;
   onConnect: () => void;
+  onDisconnect: () => void;
+  onSwitchWallet: () => void;
   onSwitchNetwork: () => void;
   onHome?: () => void;
   soundOn: boolean;
@@ -22,6 +24,8 @@ export function Header({
   wrongNetwork,
   connecting,
   onConnect,
+  onDisconnect,
+  onSwitchWallet,
   onSwitchNetwork,
   onHome,
   soundOn,
@@ -57,15 +61,32 @@ export function Header({
             </Button>
           )}
           {account ? (
-            <div className="flex items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pl-2.5 pr-3">
-              <span className="size-2 rounded-full bg-success" aria-hidden="true" />
-              <span className="font-mono text-[13px] font-medium text-foreground">
-                {formatAddress(account)}
-              </span>
-              <span className="hidden text-[13px] tabular-nums text-muted-foreground sm:inline">
-                {nativeBalance} tQDAY
-              </span>
-            </div>
+            <>
+              <div className="flex items-center gap-2.5 rounded-full border border-border bg-card py-1.5 pl-2.5 pr-3">
+                <span className="size-2 rounded-full bg-success" aria-hidden="true" />
+                <span className="font-mono text-[13px] font-medium text-foreground">
+                  {formatAddress(account)}
+                </span>
+                <span className="hidden text-[13px] tabular-nums text-muted-foreground sm:inline">
+                  {nativeBalance} tQDAY
+                </span>
+              </div>
+              <Button variant="ghost" size="sm" onClick={onSwitchWallet} disabled={connecting} aria-label="Switch wallet">
+                <Users className="size-3.5" />
+                <span className="hidden lg:inline">Switch wallet</span>
+              </Button>
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={onDisconnect}
+                disabled={connecting}
+                aria-label="Disconnect wallet"
+                className="text-muted-foreground hover:text-destructive"
+              >
+                <LogOut className="size-3.5" />
+                <span className="hidden lg:inline">Disconnect</span>
+              </Button>
+            </>
           ) : (
             <Button onClick={onConnect} disabled={connecting} size="sm">
               {connecting ? 'Connecting…' : 'Connect Wallet'}

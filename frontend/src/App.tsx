@@ -44,6 +44,7 @@ const LOG_CHUNK = 900; // the RPC rejects eth_getLogs ranges over 1000 blocks
 const IDLE_TX: TxStatus = { state: 'idle' };
 const SOUND_KEY = 'aaw-sound';
 const THEME_KEY = 'aaw-theme';
+const WALLET_DISCONNECTED_KEY = 'aaw-disconnected';
 
 export default function App() {
   const [account, setAccount] = useState<string | null>(null);
@@ -458,6 +459,11 @@ export default function App() {
     }
     setConnecting(true);
     try {
+      localStorage.removeItem(WALLET_DISCONNECTED_KEY);
+    } catch {
+      /* storage unavailable — the flag simply does not persist */
+    }
+    try {
       const accounts = (await eth.request({ method: 'eth_requestAccounts' })) as string[];
       if (accounts.length > 0) {
         setAccount(accounts[0]);
@@ -478,6 +484,72 @@ export default function App() {
       setConnecting(false);
     }
   }, [switchToAevum]);
+
+  /* Disconnect: revoke the site's permission in the wallet (MetaMask answers
+     with accountsChanged and an empty list), then forget the account locally
+     and remember the choice so a reload does not silently reconnect. */
+  const disconnectWallet = useCallback(async () => {
+    const eth = window.ethereum;
+    if (eth) {
+      try {
+        await eth.request({
+          method: 'wallet_revokePermissions',
+          params: [{ eth_accounts: {} }],
+        });
+      } catch {
+        /* Wallet does not support revoking — the local forget below still applies. */
+      }
+    }
+    try {
+      localStorage.setItem(WALLET_DISCONNECTED_KEY, '1');
+    } catch {
+      /* storage unavailable — the disconnect still holds for this visit */
+    }
+    setAccount(null);
+    setNativeBalance('0');
+    setWalletBalance(0n);
+    setMyAllowance(null);
+  }, []);
+
+  /* Switch wallet: ask the wallet to open its account picker again, so the
+     user can pick a different account. Falls back to a plain connect prompt
+     on wallets without the permissions request. */
+  const switchWallet = useCallback(async () => {
+    const eth = window.ethereum;
+    if (!eth) return;
+    try {
+      localStorage.removeItem(WALLET_DISCONNECTED_KEY);
+    } catch {
+      /* ignore */
+    }
+    setConnecting(true);
+    try {
+      await eth.request({
+        method: 'wallet_requestPermissions',
+        params: [{ eth_accounts: {} }],
+      });
+    } catch (err) {
+      const e = err as { code?: number };
+      if (e.code === -32601) {
+        /* method not supported — plain connect prompt instead */
+        try {
+          await eth.request({ method: 'eth_requestAccounts' });
+        } catch {
+          return;
+        }
+      } else {
+        return; /* user dismissed the prompt — stay on the current account */
+      }
+    } finally {
+      setConnecting(false);
+    }
+    try {
+      const accounts = (await eth.request({ method: 'eth_accounts' })) as string[];
+      if (accounts.length > 0) setAccount(accounts[0]);
+    } catch {
+      /* the accountsChanged event covers this — nothing to do */
+    }
+  }, []);
 
   /** Run a write call with banner feedback. Returns true on success. */
   const sendTx = useCallback(
@@ -628,6 +700,7 @@ export default function App() {
 
     const detect = async () => {
       try {
+        if (localStorage.getItem(WALLET_DISCONNECTED_KEY) === '1') return;
         const accounts = (await eth.request({ method: 'eth_accounts' })) as string[];
         if (accounts.length > 0) {
           setAccount(accounts[0]);
@@ -751,6 +824,8 @@ export default function App() {
           wrongNetwork={wrongNetwork}
           connecting={connecting}
           onConnect={() => void connectWallet()}
+          onDisconnect={() => void disconnectWallet()}
+          onSwitchWallet={() => void switchWallet()}
           onSwitchNetwork={() => void switchToAevum()}
           onHome={() => navigate('home')}
           soundOn={soundOn}
