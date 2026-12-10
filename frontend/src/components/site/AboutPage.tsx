@@ -3,7 +3,8 @@ import { FORGE_TESTS } from './siteData';
 
 /**
  * About the project and the team. Public-safe only: the project, the team
- * name, the hackathon, the tech. No personal details, no AI mention.
+ * name, the hackathon, the tech. No personal details, no mention of how it
+ * was built.
  */
 export function AboutPage() {
   return (

@@ -1,4 +1,4 @@
-# DESIGN.md — Agent Allowance Wallet (from-scratch rebuild, v3.1; dolly reworked in v3.2; claims + header fixed in v3.3; scroll smoothness fixed in v3.4; ThreeMoves stepper + real scroll-lag fix in v3.5; ThreeMoves scroll REWRITTEN + light mode in v3.5.1)
+# DESIGN.md — Agent Allowance Wallet (from-scratch rebuild, v3.1; dolly reworked in v3.2; claims + header fixed in v3.3; scroll smoothness fixed in v3.4; ThreeMoves stepper + real scroll-lag fix in v3.5)
 
 > Supersedes the previous DESIGN.md (warm paper + teal, and the rejected
 > poster/rings hero). v3.1 adds the ch. 3 & 5 techniques (below). **v3.2
@@ -16,134 +16,6 @@
 > method is the text of SKILL.md and its references.
 
 ---
-
-## v3.5.1 — Three moves scroll REWRITTEN + light mode + waves fix (29 Nov 2026)
-
-**Why a rewrite, not a patch.** The user tested v3.5 in his real browser
-and sent a screenshot: steps 01 and 02 visible at the same time, their
-texts overlapping. His diagnosis was exact: "حالت عادی همه چی درسته ولی
-اروم اسکورول میکنی زشت میشه" — at rest everything is fine, but a SLOW
-scroll is ugly. The bug lived in the TRANSITION: v3.5's enter/exit
-windows overlapped at the segment boundary (the outgoing step was still
-fading out while the incoming step was already fading in, in the same
-box), so a slow scroll lingered in the zone where both texts were
-partially visible and collided. He then escalated: rewrite this section's
-scroll from scratch with all the skills so it looks EXCELLENT ("عالی").
-Scope: ONLY the Three moves section's scroll — the rest of the site
-(hero, PermitClaims, Verify, About, FAQ, footer) is untouched.
-
-**Concept card — "the ledger turns its pages" (awwwards priority).**
-The budget card is a fixed ledger; the three moves pass beside it like
-entries being written in, one at a time. The card never moves; the story
-does. Motion verb: "rise and settle" — a step rises from below, settles,
-holds, then rises away. One ease family (the site's --ease-soft),
-transform/opacity only. Every static frame is a poster: the card fixed
-on the left, one step beside it with its round amber seal and giant
-ghost numeral, the caption in sync.
-
-**The scroll choreography (the rewrite).** Sequential handoff, not a
-crossfade. Each step owns one third of the 300vh pin and moves through
-four beats — ENTER (0.20 of its segment, rising from below, y +48px →
-0), HOLD (to 0.50, fully visible, long enough to read the description),
-EXIT (0.50–0.80, rising away, y 0 → -48px, opacity 1 → 0), GONE (0.80
-onward, opacity 0 + visibility hidden). The NEXT step's enter starts
-exactly where the previous step's exit ends (0.80) — so at NO scroll
-position, fast or slow, are two steps' texts ever visible at once. The
-instant where both are at 0 is the beat between moves — rhythm, not a
-dead gap. One driver: the same scroll progress drives the step, the
-card's caption and the figure's rows, so they always agree. The caption
-is three stacked layers (one per step) crossfaded in sync with the steps
-(same opacity curve, half the rise) — the old version swapped the
-caption text instantly via React state mid-transition, which is what
-looked ugly while scrolling (his second screenshot). Each figure row's
-brightness follows its step's opacity (0.45 dim → 1.00 lit), so the
-highlight travels with the step instead of flipping. The giant ghost
-numeral rides inside its step (same opacity), so only one numeral is
-ever visible. The step icons are round seals (circular, amber on
-amber-tint, hairline amber ring) — the site's rule is "round seals and
-controls only", and the user asked for the icons to be round FIRST.
-Reduced motion: a normal static list (first caption static, nothing
-hidden).
-
-**Light mode (site-wide, separate addition).** Exactly the same palette,
-only black and white swapped: background #EDEDE6 (was #0B0B0C), text
-#0B0B0C (was #EDEDE6), accent #E8A33D UNCHANGED. Amber TEXT on light
-uses the darker amber #8a5a12 (--accent-foreground) because #E8A33D on
-paper is only ~1.9:1 — the same rule the .light-zone already uses.
-Dark is the default; light is the added option. Theme toggle in the
-header next to the sound toggle (round, icon-only, Sun/Moon), working
-on desktop AND mobile, remembered in localStorage (`aaw-theme`).
-The dolly's inversion flips with the theme: in light mode the hero
-starts on paper and the camera descends INTO the dark vault (the
-inversion panel and the arrival field become dark). The switch is a
-circular reveal: a small circle starts at the centre of the screen and
-grows to cover the viewport — inside the circle is the new theme,
-outside is still the old one (View Transitions API, 700ms, the site's
-ease-in-out; instant swap without support or under reduced motion).
-
-**Waves during loading (the fix).** The user reported the ocean waves
-did not play during loading. Traced, not guessed: the audio module was
-correct in structure (enable() on mount, gesture retry armed, gain
-following the loader's progress) — but the browser blocks audio before
-a user gesture, and the user just watches the loader without clicking,
-so the waves' 1.1–2.6s window passed with the context suspended, and
-crossfadeToBed() then stopped the wave nodes. The fix: the gesture
-listeners are now PERSISTENT until the context is actually running
-(the old once-listeners could lose the retry if the first resume
-failed), so the waves start the INSTANT the first gesture lands — even
-mid-loading, with the gain following the real progress. An explicit mute
-now disarms the listeners (a mute must never be undone by a later
-gesture). The motif scheduler is guarded against double-scheduling.
-Honest limit: no code can play sound before the first gesture — that is
-the browser's autoplay policy, not a bug. A debug handle
-(`window.__aawAudio()`, dev only) reports the context state and bus
-gains so the path is verifiable.
-
-**Audio must start ON LOAD (the follow-up fix, same deploy).** The
-user tested and reported NO sound at all — not the waves, not the bed
-— even after clicking and scrolling. His diagnostic was exact: the
-site opens, he mutes once, plays again, and THEN the sound starts.
-Root cause, in `enable()`: the old code awaited `resume()` FIRST and
-only then armed the gesture retry and set the gains. If that resume()
-promise hung (autoplay blocked), the listeners were NEVER armed — no
-click could start the sound — and the master gain stayed 0, so even a
-later resume was silent. Only the mute toggle (which calls enable()
-synchronously inside a click handler, where resume() succeeds) ever
-started it. The fix reorders enable(): (1) set the gains NOW,
-regardless of state — they are just numbers and take effect the moment
-the context runs; (2) arm the gesture retry (pointerdown / keydown /
-touchstart / wheel — scrolling is a first interaction too) AND a
-visibility/focus retry FIRST, before any await; (3) attempt resume()
-on load (the browser's Media Engagement Index may allow it — do not
-assume it is blocked). The sound is ON by default and must play from
-the moment the site opens whenever the browser allows it; the mute
-button is for turning it OFF, not the only way to turn it ON. The
-debug handle is now attached in production too (read-only), so the
-start-on-load path is verifiable in the build the user runs.
-
-**Mute button (the follow-up fix, same deploy).** The user reported
-the sound now plays on open ("عالییییی") but the mute button does not
-work. Traced with a headless diagnostic (real trusted clicks on the
-toggle, reading the AudioContext state and gains): pressing mute set
-`enabled=false` and the button showed "Off", but the context stayed
-`running` and the master gain sat at 0.025 (half volume) — the sound
-kept playing. Root cause, a race: a `pointerdown` fires BEFORE the
-`click` on the button, so the gesture retry's `tryStart()` was already
-awaiting `resume()` when the mute ran; after the resume resolved,
-`tryStart()` set the gains back to "on", undoing the mute. The fix
-is twofold: (1) `tryStart()` re-checks `enabled` AFTER the resume
-await — if the user muted while it was pending, it aborts and sets
-nothing, so a stale start can never undo a mute; (2) the audio
-functions moved OUT of the `setSoundOn` updater (an updater must be
-pure) — the effect on `soundOn` is now the single place that syncs
-the audio module to the state (`soundOn` → enable, `!soundOn` →
-disable), and the toggle only flips the state. Verified: mute →
-context `suspended`, master gain exactly 0, both toggles show "Off";
-unmute → context `running`, master gain ramping to 0.05, both show
-"On" — header toggle and rail toggle, in sync. Also fixed: the
-ThemeToggle button was missing its `theme-toggle` class, so the QA
-could not select it (the toggle itself worked; the class is now
-present, 36×36px, border-radius 9999px).
 
 ## v3.5 — "Three moves." stepper + the REAL scroll-lag fix (29 Nov 2026)
 
@@ -270,8 +142,8 @@ project's face; the app dashboard is the working tool.
   "Loading…"). tUSD8 `0x456569838f1d43009A91ebA4263147Afd7233483`, 6 decimals.
   54/54 Foundry tests. Smoke-test rows stay honestly "Awaiting".
 - Copy is human: direct, confident, concrete, real numbers and addresses.
-  No AI clichés (revolutionary, seamless, empower, cutting-edge, leverage),
-  no mention of AI anywhere. No age, no school, no location, no personal
+  No clichés (revolutionary, seamless, empower, cutting-edge, leverage),
+  no mention of how the site was built. No age, no school, no location, no personal
   details on About.
 - Dashboard stays fully functional: same features, same contract calls.
   Do not touch `frontend/.env` or contract addresses. No GitHub commit/push.
