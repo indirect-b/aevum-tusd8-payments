@@ -142,8 +142,8 @@ project's face; the app dashboard is the working tool.
   "Loading…"). tUSD8 `0x456569838f1d43009A91ebA4263147Afd7233483`, 6 decimals.
   54/54 Foundry tests. Smoke-test rows stay honestly "Awaiting".
 - Copy is human: direct, confident, concrete, real numbers and addresses.
-  No AI clichés (revolutionary, seamless, empower, cutting-edge, leverage),
-  no mention of AI anywhere. No age, no school, no location, no personal
+  No clichés (revolutionary, seamless, empower, cutting-edge, leverage),
+  no mention of how the site was built. No age, no school, no location, no personal
   details on About.
 - Dashboard stays fully functional: same features, same contract calls.
   Do not touch `frontend/.env` or contract addresses. No GitHub commit/push.
