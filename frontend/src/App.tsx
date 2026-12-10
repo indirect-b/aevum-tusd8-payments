@@ -241,8 +241,10 @@ export default function App() {
     }
   }, [contractBalance]);
 
+  // Reads always go to the QDay RPC directly. The injected wallet provider
+  // must NOT be used for reads: if the wallet is on another chain, eth_call
+  // hits an address with no code there and ethers throws BAD_DATA.
   const getReadProvider = useCallback((): ethers.Provider => {
-    if (window.ethereum) return new ethers.BrowserProvider(window.ethereum);
     return new ethers.JsonRpcProvider(AEVUM_CHAIN.rpcUrl);
   }, []);
 

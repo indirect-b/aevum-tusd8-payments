@@ -33,7 +33,8 @@ export function LookupPanel({ tokenDecimals, tokenSymbol, onLookup }: LookupPane
       setResult(data);
       setLookedUp(address.trim());
     } catch (e) {
-      setError(e instanceof Error ? e.message : 'Lookup failed.');
+      console.error('Lookup failed:', e);
+      setError('Could not read the contract — check the address and your network, then try again.');
       setResult(null);
     } finally {
       setLooking(false);
